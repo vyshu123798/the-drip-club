@@ -1,0 +1,188 @@
+import streamlit as st
+import os
+from openai import OpenAI
+
+# ----------------------------
+# CONFIG
+# ----------------------------
+
+st.set_page_config(
+    page_title="AI Brand Studio",
+    page_icon="🎨",
+    layout="wide"
+)
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# ----------------------------
+# AI FUNCTIONS
+# ----------------------------
+
+def generate_brand_text(brand_name, industry, description, tone):
+    
+    prompt = f"""
+You are a branding expert.
+
+Create brand writing for a startup.
+
+Brand name: {brand_name}
+Industry: {industry}
+Description: {description}
+Tone: {tone}
+
+Generate:
+1. Brand tagline
+2. Brand mission statement
+3. Short brand description
+4. Social media bio
+"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are an expert startup branding copywriter."},
+            {"role": "user", "content": prompt}
+        ]
+    )
+
+    return response.choices[0].message.content
+
+
+def generate_visual_prompts(brand_name, industry, style):
+
+    prompt = f"""
+Generate creative prompts for visual brand assets.
+
+Brand: {brand_name}
+Industry: {industry}
+Visual style: {style}
+
+Create prompts for:
+1. Logo design
+2. Website hero image
+3. Social media post design
+4. Brand illustration style
+"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are a professional brand designer."},
+            {"role": "user", "content": prompt}
+        ]
+    )
+
+    return response.choices[0].message.content
+
+
+# ----------------------------
+# UI HEADER
+# ----------------------------
+
+st.title("🎨 AI Brand Studio")
+st.write(
+    "An AI-powered workflow for **startup brand development**. "
+    "Generate brand writing and visual asset ideas instantly."
+)
+
+# ----------------------------
+# SIDEBAR INPUTS
+# ----------------------------
+
+st.sidebar.header("Brand Inputs")
+
+brand_name = st.sidebar.text_input("Brand Name")
+
+industry = st.sidebar.selectbox(
+    "Industry",
+    [
+        "SaaS",
+        "AI",
+        "E-commerce",
+        "Fintech",
+        "Health",
+        "Education",
+        "Gaming",
+        "Creator Economy"
+    ]
+)
+
+description = st.sidebar.text_area(
+    "Describe your startup"
+)
+
+tone = st.sidebar.selectbox(
+    "Brand Tone",
+    ["Professional", "Playful", "Minimal", "Luxury", "Bold", "Friendly"]
+)
+
+style = st.sidebar.selectbox(
+    "Visual Style",
+    [
+        "Minimal",
+        "Futuristic",
+        "Modern",
+        "Luxury",
+        "Playful",
+        "Tech"
+    ]
+)
+
+generate_button = st.sidebar.button("🚀 Generate Brand Kit")
+
+# ----------------------------
+# MAIN WORKFLOW
+# ----------------------------
+
+if generate_button:
+
+    if brand_name == "" or description == "":
+        st.warning("Please enter brand name and description.")
+    else:
+
+        st.subheader("✍️ Brand Writing")
+
+        with st.spinner("Generating brand writing..."):
+            brand_text = generate_brand_text(
+                brand_name,
+                industry,
+                description,
+                tone
+            )
+
+        st.markdown(brand_text)
+
+        st.divider()
+
+        st.subheader("🎨 Visual Asset Prompts")
+
+        with st.spinner("Generating design prompts..."):
+            visual_prompts = generate_visual_prompts(
+                brand_name,
+                industry,
+                style
+            )
+
+        st.markdown(visual_prompts)
+
+        st.divider()
+
+        st.subheader("🧠 Workflow Summary")
+
+        st.info(
+            f"""
+Brand **{brand_name}** in the **{industry}** space with a **{tone} tone** 
+and **{style} visual style** now has:
+
+• AI-generated brand writing  
+• AI-generated design prompts  
+• Ready inputs for logo/image generators
+"""
+        )
+
+# ----------------------------
+# FOOTER
+# ----------------------------
+
+st.sidebar.markdown("---")
+st.sidebar.write("Built with ❤️ using Streamlit + AI")
